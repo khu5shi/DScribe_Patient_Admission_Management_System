@@ -130,7 +130,7 @@ export function Header({ onOpenSidebar }) {
                           onClick={() => setNotificationsOpen(false)}
                           className="block rounded-lg px-2 py-1 hover:bg-slate-50"
                         >
-                          <p className="text-sm font-medium text-slate-900">
+                          <p className="truncate text-sm font-medium text-slate-900">
                             {p.name}
                           </p>
                           <p className="text-xs text-muted">

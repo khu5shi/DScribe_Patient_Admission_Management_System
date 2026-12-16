@@ -13,7 +13,11 @@ import {
   ROUTES,
   SEARCH_DEBOUNCE_MS,
 } from '../../../constants';
-import { exportPatientsToCsv, useDebounce } from '../../../utils';
+import {
+  exportPatientsToCsv,
+  todayIstString,
+  useDebounce,
+} from '../../../utils';
 import { PatientFilters } from '../components/PatientFilters';
 import { PatientSearch } from '../components/PatientSearch';
 import { PatientTable } from '../components/PatientTable';
@@ -105,6 +109,20 @@ export function PatientsPage() {
 
   const handleDoctorChange = (value) => {
     setDoctorId(value);
+    setPage(1);
+  };
+
+  const todayStr = todayIstString();
+  const isTodayOnly = admissionDateFilter === todayStr;
+
+  const handleToggleTodayOnly = () => {
+    const next = new URLSearchParams(searchParams);
+    if (isTodayOnly) {
+      next.delete('admission_date');
+    } else {
+      next.set('admission_date', todayStr);
+    }
+    setSearchParams(next);
     setPage(1);
   };
 
@@ -274,9 +292,11 @@ export function PatientsPage() {
             wardId={wardId}
             departmentId={departmentId}
             doctorId={doctorId}
+            isTodayOnly={isTodayOnly}
             onWardChange={handleWardChange}
             onDepartmentChange={handleDepartmentChange}
             onDoctorChange={handleDoctorChange}
+            onToggleTodayOnly={handleToggleTodayOnly}
             onClear={handleClear}
             hasActiveFilters={hasActiveFilters}
           />

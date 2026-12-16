@@ -26,6 +26,7 @@ export function PatientTable({
               <th className="px-4 py-3">Ward</th>
               <th className="px-4 py-3">Department</th>
               <th className="px-4 py-3">Doctor</th>
+              <th className="px-4 py-3">Admission Date</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
@@ -44,21 +45,25 @@ export function PatientTable({
                   <td className="px-4 py-3 font-medium text-slate-900">
                     <Link
                       to={ROUTES.patientDetail(patient.id)}
-                      className="hover:text-primary hover:underline"
+                      title={patient.name}
+                      className="block max-w-[180px] truncate hover:text-primary hover:underline lg:max-w-[220px]"
                     >
                       {patient.name}
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-slate-700">{patient.age}</td>
                   <td className="px-4 py-3 text-slate-700">{patient.gender}</td>
-                  <td className="px-4 py-3 text-slate-700">
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">
                     {patient.ward_name}
                   </td>
-                  <td className="px-4 py-3 text-slate-700">
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">
                     {patient.department_name}
                   </td>
-                  <td className="px-4 py-3 text-slate-700">
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">
                     {patient.doctor_name}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                    {patient.admission_date}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={patient.status} />
@@ -113,7 +118,7 @@ export function PatientTable({
                   <p className="text-xs text-muted">
                     #{startIndex + index + 1}
                   </p>
-                  <h3 className="font-semibold text-slate-900">
+                  <h3 className="break-all font-semibold text-slate-900">
                     <Link
                       to={ROUTES.patientDetail(patient.id)}
                       className="hover:text-primary hover:underline"
@@ -141,10 +146,16 @@ export function PatientTable({
                     {patient.department_name}
                   </span>
                 </div>
-                <div className="col-span-2">
+                <div>
                   <span className="text-muted">Doctor: </span>
                   <span className="font-medium text-slate-700">
                     {patient.doctor_name}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-muted">Admitted: </span>
+                  <span className="font-medium text-slate-700">
+                    {patient.admission_date}
                   </span>
                 </div>
               </div>

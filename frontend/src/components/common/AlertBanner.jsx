@@ -1,6 +1,20 @@
+import { useEffect } from 'react';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 
-export function AlertBanner({ type = 'success', message, onDismiss }) {
+export function AlertBanner({
+  type = 'success',
+  message,
+  onDismiss,
+  autoDismissMs = 10000,
+}) {
+  useEffect(() => {
+    if (!message || !onDismiss || !autoDismissMs) return undefined;
+    const timer = setTimeout(() => {
+      onDismiss();
+    }, autoDismissMs);
+    return () => clearTimeout(timer);
+  }, [message, onDismiss, autoDismissMs]);
+
   if (!message) return null;
 
   const isSuccess = type === 'success';

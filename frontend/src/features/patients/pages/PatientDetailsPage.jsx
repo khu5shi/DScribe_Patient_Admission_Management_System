@@ -110,7 +110,7 @@ export function PatientDetailsPage() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-2xl font-extrabold text-slate-950">
+                <h2 className="break-all text-2xl font-extrabold text-slate-950">
                   {patient.name}
                 </h2>
                 <StatusBadge status={patient.status} />

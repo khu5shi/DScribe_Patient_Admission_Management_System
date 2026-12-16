@@ -1,3 +1,4 @@
+import { Calendar } from 'lucide-react';
 import { Select } from '../../../components/common/Select';
 
 export function PatientFilters({
@@ -7,9 +8,11 @@ export function PatientFilters({
   wardId,
   departmentId,
   doctorId,
+  isTodayOnly,
   onWardChange,
   onDepartmentChange,
   onDoctorChange,
+  onToggleTodayOnly,
   onClear,
   hasActiveFilters,
 }) {
@@ -36,6 +39,19 @@ export function PatientFilters({
         onChange={(e) => onDoctorChange(e.target.value)}
         options={doctors.map((doc) => ({ value: doc.id, label: doc.name }))}
       />
+      <button
+        type="button"
+        onClick={onToggleTodayOnly}
+        aria-pressed={isTodayOnly}
+        className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition-colors ${
+          isTodayOnly
+            ? 'border-primary bg-primary text-white'
+            : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:bg-slate-100'
+        }`}
+      >
+        <Calendar className="h-4 w-4" />
+        Today
+      </button>
       <button
         type="button"
         onClick={onClear}

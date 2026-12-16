@@ -42,7 +42,9 @@ export const Select = forwardRef(function Select(
           </option>
         ))}
       </select>
-      <p className="mt-1 min-h-4 text-xs text-error">{error || ''}</p>
+      {(label || error) && (
+        <p className="mt-1 min-h-4 text-xs text-error">{error || ''}</p>
+      )}
     </div>
   );
 });
