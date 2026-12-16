@@ -3,7 +3,13 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Response, status
 
 from app.dependencies.database import DbDep
-from app.schemas.patient import PatientCreate, PatientListOut, PatientOut, PatientUpdate
+from app.schemas.patient import (
+    PatientCreate,
+    PatientListOut,
+    PatientOut,
+    PatientUpdate,
+    StatusType,
+)
 from app.services import patient_service
 
 router = APIRouter(prefix="/patients", tags=["Patients"])
@@ -18,10 +24,12 @@ def create_patient(payload: PatientCreate, db: DbDep) -> PatientOut:
 @router.get("", response_model=PatientListOut)
 def list_patients(
     db: DbDep,
-    search: Annotated[str | None, Query()] = None,
+    search: Annotated[str | None, Query(max_length=80)] = None,
     ward_id: Annotated[str | None, Query()] = None,
     department_id: Annotated[str | None, Query()] = None,
     doctor_id: Annotated[str | None, Query()] = None,
+    patient_status: Annotated[StatusType | None, Query(alias="status")] = None,
+    admission_date: Annotated[str | None, Query()] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
 ) -> PatientListOut:
@@ -32,6 +40,8 @@ def list_patients(
         ward_id=ward_id,
         department_id=department_id,
         doctor_id=doctor_id,
+        patient_status=patient_status,
+        admission_date=admission_date,
         page=page,
         limit=limit,
     )

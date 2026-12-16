@@ -14,6 +14,7 @@ from app.schemas.patient import (
     PatientListOut,
     PatientOut,
     PatientUpdate,
+    StatusType,
 )
 
 
@@ -129,6 +130,8 @@ def list_patients(
     ward_id: str | None = None,
     department_id: str | None = None,
     doctor_id: str | None = None,
+    patient_status: StatusType | None = None,
+    admission_date: str | None = None,
     page: int = 1,
     limit: int = 10,
 ) -> PatientListOut:
@@ -142,6 +145,10 @@ def list_patients(
         query["department_id"] = parse_object_id(department_id, "department_id")
     if doctor_id:
         query["doctor_id"] = parse_object_id(doctor_id, "doctor_id")
+    if patient_status:
+        query["status"] = patient_status
+    if admission_date:
+        query["admission_date"] = admission_date
 
     total = db["patients"].count_documents(query)
     total_pages = math.ceil(total / limit) if total > 0 else 0

@@ -138,8 +138,17 @@ def test_search_combined_filters_and_pagination(client: TestClient) -> None:
     assert r_page.status_code == 200
     page_data = r_page.json()
     assert len(page_data["items"]) == 2
-    assert page_data["total"] == 4
-    assert page_data["total_pages"] == 2
+    assert page_data["total"] == 25
+    assert page_data["total_pages"] == 13
+
+    # Filter by status and admission_date
+    r_discharged = client.get("/api/v1/patients?status=Discharged")
+    assert r_discharged.status_code == 200
+    assert r_discharged.json()["total"] == 8
+
+    r_today = client.get(f"/api/v1/patients?admission_date={today_ist().isoformat()}")
+    assert r_today.status_code == 200
+    assert r_today.json()["total"] == 5
 
 
 def test_update_discharge_and_delete(client: TestClient) -> None:

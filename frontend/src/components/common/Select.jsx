@@ -28,10 +28,10 @@ export const Select = forwardRef(function Select(
       <select
         ref={ref}
         id={selectId}
-        className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 ${
+        className={`w-full rounded-xl border bg-slate-50/80 px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 ${
           error
             ? 'border-error focus:border-error focus:ring-error/20'
-            : 'border-slate-300 focus:border-primary focus:ring-primary/20'
+            : 'border-slate-200 focus:border-primary focus:ring-primary/20'
         } disabled:bg-slate-100 disabled:text-slate-500 ${className}`}
         {...props}
       >
@@ -42,7 +42,7 @@ export const Select = forwardRef(function Select(
           </option>
         ))}
       </select>
-      {error && <p className="mt-1 text-xs text-error">{error}</p>}
+      <p className="mt-1 min-h-4 text-xs text-error">{error || ''}</p>
     </div>
   );
 });

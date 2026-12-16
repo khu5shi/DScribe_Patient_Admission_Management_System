@@ -6,7 +6,7 @@ from app.database.seed import seed_database
 
 def test_seed_is_idempotent(test_db: Database) -> None:
     initial_patients = test_db["patients"].count_documents({})
-    assert initial_patients == 4
+    assert initial_patients == 25
 
     summary = seed_database(test_db)
     assert summary["wards"] == 3

@@ -7,6 +7,7 @@ export function PatientSearch({ value, onChange }) {
       <input
         type="search"
         value={value}
+        maxLength={80}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search by name..."
         aria-label="Search patients by name"

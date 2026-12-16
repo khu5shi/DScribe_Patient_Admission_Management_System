@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Download, Plus, X } from 'lucide-react';
 import { AlertBanner } from '../../../components/common/AlertBanner';
 import { Button } from '../../../components/common/Button';
 import { ConfirmDialog } from '../../../components/common/ConfirmDialog';
@@ -13,7 +13,7 @@ import {
   ROUTES,
   SEARCH_DEBOUNCE_MS,
 } from '../../../constants';
-import { useDebounce } from '../../../utils';
+import { exportPatientsToCsv, useDebounce } from '../../../utils';
 import { PatientFilters } from '../components/PatientFilters';
 import { PatientSearch } from '../components/PatientSearch';
 import { PatientTable } from '../components/PatientTable';
@@ -25,15 +25,23 @@ import {
   usePatientsQuery,
   useWardsQuery,
 } from '../hooks/usePatients';
+import { patientService } from '../services/patientService';
 
 export function PatientsPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchInput, setSearchInput] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const urlSearch = searchParams.get('search') || '';
+  const statusFilter = searchParams.get('status') || '';
+  const admissionDateFilter = searchParams.get('admission_date') || '';
+
+  const [searchInput, setSearchInput] = useState(urlSearch);
   const [wardId, setWardId] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const [doctorId, setDoctorId] = useState('');
   const [page, setPage] = useState(1);
+  const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState(location.state?.toast ?? null);
   const [confirmState, setConfirmState] = useState({
     type: null,
@@ -41,10 +49,18 @@ export function PatientsPage() {
   });
 
   useEffect(() => {
+    setSearchInput(urlSearch);
+    setPage(1);
+  }, [urlSearch]);
+
+  useEffect(() => {
     if (location.state?.toast) {
-      navigate(location.pathname, { replace: true, state: null });
+      navigate(location.pathname + location.search, {
+        replace: true,
+        state: null,
+      });
     }
-  }, [location.state, location.pathname, navigate]);
+  }, [location.state, location.pathname, location.search, navigate]);
 
   const debouncedSearch = useDebounce(searchInput, SEARCH_DEBOUNCE_MS);
 
@@ -52,12 +68,18 @@ export function PatientsPage() {
   const { data: departments = [] } = useDepartmentsQuery();
   const { data: doctors = [] } = useDoctorsQuery(departmentId);
 
+  const queryFilters = {
+    search: debouncedSearch,
+    ward_id: wardId,
+    department_id: departmentId,
+    doctor_id: doctorId,
+    status: statusFilter,
+    admission_date: admissionDateFilter,
+  };
+
   const { data, isLoading, isError, error, refetch, isFetching } =
     usePatientsQuery({
-      search: debouncedSearch,
-      ward_id: wardId,
-      department_id: departmentId,
-      doctor_id: doctorId,
+      ...queryFilters,
       page,
       limit: DEFAULT_PAGE_SIZE,
     });
@@ -92,6 +114,40 @@ export function PatientsPage() {
     setDepartmentId('');
     setDoctorId('');
     setPage(1);
+    if (searchParams.toString()) {
+      setSearchParams({});
+    }
+  };
+
+  const removeUrlParam = (key) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete(key);
+    setSearchParams(next);
+    setPage(1);
+  };
+
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      const result = await patientService.list({
+        ...queryFilters,
+        page: 1,
+        limit: 100,
+      });
+      const prefix = statusFilter
+        ? `patients-${statusFilter.toLowerCase()}`
+        : admissionDateFilter
+          ? `patients-${admissionDateFilter}`
+          : 'patients';
+      exportPatientsToCsv(result.items ?? [], prefix);
+    } catch (err) {
+      setToast({
+        type: 'error',
+        message: err?.message || 'Failed to export CSV.',
+      });
+    } finally {
+      setExporting(false);
+    }
   };
 
   const patients = data?.items ?? [];
@@ -130,7 +186,12 @@ export function PatientsPage() {
   };
 
   const hasActiveFilters = Boolean(
-    searchInput || wardId || departmentId || doctorId
+    searchInput ||
+    wardId ||
+    departmentId ||
+    doctorId ||
+    statusFilter ||
+    admissionDateFilter
   );
 
   const isDeleteModal = confirmState.type === 'delete';
@@ -140,15 +201,27 @@ export function PatientsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Patient List</h1>
-          <p className="mt-0.5 text-sm text-muted">
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-950">
+            Patient List
+          </h1>
+          <p className="mt-1 text-sm font-medium text-muted">
             Manage all admitted patients
           </p>
         </div>
-        <Button onClick={() => navigate(ROUTES.PATIENT_NEW)}>
-          <Plus className="h-4 w-4" />
-          Add Patient
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="secondary"
+            onClick={handleExportCsv}
+            disabled={exporting || total === 0}
+          >
+            <Download className="h-4 w-4" />
+            {exporting ? 'Exporting...' : 'Export CSV'}
+          </Button>
+          <Button onClick={() => navigate(ROUTES.PATIENT_NEW)}>
+            <Plus className="h-4 w-4" />
+            Add Patient
+          </Button>
+        </div>
       </div>
 
       {toast && (
@@ -159,8 +232,40 @@ export function PatientsPage() {
         />
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center">
+      {(statusFilter || admissionDateFilter) && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-medium text-muted">Active view:</span>
+          {statusFilter && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-light px-3 py-1 font-medium text-primary">
+              Status: {statusFilter}
+              <button
+                type="button"
+                onClick={() => removeUrlParam('status')}
+                aria-label="Clear status filter"
+                className="rounded-full hover:bg-blue-200/60"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </span>
+          )}
+          {admissionDateFilter && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-light px-3 py-1 font-medium text-primary">
+              Admission Date: {admissionDateFilter}
+              <button
+                type="button"
+                onClick={() => removeUrlParam('admission_date')}
+                aria-label="Clear admission date filter"
+                className="rounded-full hover:bg-blue-200/60"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="card-surface overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
           <PatientSearch value={searchInput} onChange={handleSearchChange} />
           <PatientFilters
             wards={wards}

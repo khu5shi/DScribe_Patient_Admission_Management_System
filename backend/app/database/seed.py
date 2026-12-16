@@ -1,3 +1,4 @@
+import sys
 from datetime import UTC, datetime, timedelta
 
 from bson import ObjectId
@@ -16,6 +17,35 @@ DEPARTMENTS_WITH_DOCTORS: list[tuple[str, str]] = [
     ("Neurology", "Dr. Verma"),
     ("Orthopedics", "Dr. Rao"),
     ("Dermatology", "Dr. Mehta"),
+]
+
+# (name, age, gender, ward, department, doctor, days_ago, status)
+SAMPLE_PATIENT_SPECS: list[tuple[str, int, str, str, str, str, int, str]] = [
+    ("Aarav Patel", 42, "Male", "ICU", "Cardiology", "Dr. Sharma", 6, "Admitted"),
+    ("Priya Nair", 29, "Female", "General Ward", "Neurology", "Dr. Verma", 6, "Admitted"),
+    ("Vikram Singh", 55, "Male", "Private Ward", "Orthopedics", "Dr. Rao", 6, "Discharged"),
+    ("Meera Iyer", 34, "Female", "General Ward", "Dermatology", "Dr. Mehta", 5, "Discharged"),
+    ("Rohan Kulkarni", 48, "Male", "ICU", "Cardiology", "Dr. Sharma", 5, "Admitted"),
+    ("Ananya Chatterjee", 26, "Female", "Private Ward", "Dermatology", "Dr. Mehta", 5, "Admitted"),
+    ("Kabir Malhotra", 61, "Male", "ICU", "Neurology", "Dr. Verma", 4, "Discharged"),
+    ("Sneha Gupta", 30, "Female", "Private Ward", "Dermatology", "Dr. Mehta", 4, "Admitted"),
+    ("Arjun Reddy", 38, "Male", "General Ward", "Orthopedics", "Dr. Rao", 4, "Admitted"),
+    ("Divya Menon", 45, "Female", "ICU", "Cardiology", "Dr. Sharma", 3, "Admitted"),
+    ("Siddharth Joshi", 52, "Male", "Private Ward", "Neurology", "Dr. Verma", 3, "Discharged"),
+    ("Neha Kapoor", 24, "Female", "General Ward", "Dermatology", "Dr. Mehta", 3, "Admitted"),
+    ("Amit Kumar", 42, "Male", "General Ward", "Orthopedics", "Dr. Rao", 2, "Discharged"),
+    ("Pooja Deshmukh", 33, "Female", "Private Ward", "Cardiology", "Dr. Sharma", 2, "Admitted"),
+    ("Karan Bhatia", 67, "Male", "ICU", "Cardiology", "Dr. Sharma", 2, "Admitted"),
+    ("Riya Sen", 28, "Female", "General Ward", "Neurology", "Dr. Verma", 2, "Discharged"),
+    ("Manish Tiwari", 39, "Male", "General Ward", "Orthopedics", "Dr. Rao", 1, "Admitted"),
+    ("Kavita Krishnan", 51, "Female", "Private Ward", "Neurology", "Dr. Verma", 1, "Admitted"),
+    ("Nikhil Bansal", 31, "Male", "General Ward", "Dermatology", "Dr. Mehta", 1, "Discharged"),
+    ("Tara Agarwal", 22, "Other", "Private Ward", "Dermatology", "Dr. Mehta", 1, "Admitted"),
+    ("Rahul Sharma", 35, "Male", "General Ward", "Cardiology", "Dr. Sharma", 0, "Admitted"),
+    ("Ishita Bose", 27, "Female", "ICU", "Neurology", "Dr. Verma", 0, "Admitted"),
+    ("Devansh Mishra", 44, "Male", "Private Ward", "Orthopedics", "Dr. Rao", 0, "Admitted"),
+    ("Shreya Hegde", 36, "Female", "General Ward", "Cardiology", "Dr. Sharma", 0, "Discharged"),
+    ("Varun Khanna", 59, "Male", "ICU", "Orthopedics", "Dr. Rao", 0, "Admitted"),
 ]
 
 
@@ -55,55 +85,30 @@ def seed_database(db: Database) -> dict[str, int]:
     if db["patients"].count_documents({}) == 0:
         today = today_ist()
         now_utc = datetime.now(UTC)
+        total_specs = len(SAMPLE_PATIENT_SPECS)
         sample_patients = [
             {
-                "name": "Aarav Patel",
-                "age": 42,
-                "gender": "Male",
-                "ward_id": ward_ids["ICU"],
-                "department_id": department_ids["Cardiology"],
-                "doctor_id": doctor_ids["Dr. Sharma"],
-                "admission_date": (today - timedelta(days=2)).isoformat(),
-                "status": "Admitted",
-                "created_at": now_utc - timedelta(hours=4),
-                "updated_at": now_utc - timedelta(hours=4),
-            },
-            {
-                "name": "Priya Nair",
-                "age": 29,
-                "gender": "Female",
-                "ward_id": ward_ids["General Ward"],
-                "department_id": department_ids["Neurology"],
-                "doctor_id": doctor_ids["Dr. Verma"],
-                "admission_date": (today - timedelta(days=1)).isoformat(),
-                "status": "Admitted",
-                "created_at": now_utc - timedelta(hours=3),
-                "updated_at": now_utc - timedelta(hours=3),
-            },
-            {
-                "name": "Vikram Singh",
-                "age": 55,
-                "gender": "Male",
-                "ward_id": ward_ids["Private Ward"],
-                "department_id": department_ids["Orthopedics"],
-                "doctor_id": doctor_ids["Dr. Rao"],
-                "admission_date": today.isoformat(),
-                "status": "Admitted",
-                "created_at": now_utc - timedelta(hours=2),
-                "updated_at": now_utc - timedelta(hours=2),
-            },
-            {
-                "name": "Meera Iyer",
-                "age": 34,
-                "gender": "Female",
-                "ward_id": ward_ids["General Ward"],
-                "department_id": department_ids["Dermatology"],
-                "doctor_id": doctor_ids["Dr. Mehta"],
-                "admission_date": (today - timedelta(days=3)).isoformat(),
-                "status": "Discharged",
-                "created_at": now_utc - timedelta(hours=1),
-                "updated_at": now_utc - timedelta(minutes=30),
-            },
+                "name": name,
+                "age": age,
+                "gender": gender,
+                "ward_id": ward_ids[ward_name],
+                "department_id": department_ids[dept_name],
+                "doctor_id": doctor_ids[doctor_name],
+                "admission_date": (today - timedelta(days=days_ago)).isoformat(),
+                "status": patient_status,
+                "created_at": now_utc - timedelta(minutes=(total_specs - idx) * 15),
+                "updated_at": now_utc - timedelta(minutes=(total_specs - idx) * 10),
+            }
+            for idx, (
+                name,
+                age,
+                gender,
+                ward_name,
+                dept_name,
+                doctor_name,
+                days_ago,
+                patient_status,
+            ) in enumerate(SAMPLE_PATIENT_SPECS)
         ]
         db["patients"].insert_many(sample_patients)
         patients_inserted = len(sample_patients)
@@ -120,6 +125,9 @@ def main() -> None:
     """CLI entry point for seeding the primary database."""
     configure_logging("INFO")
     db = get_db()
+    if "--reset" in sys.argv:
+        deleted = db["patients"].delete_many({}).deleted_count
+        logger.info("Cleared %s existing patients before re-seeding", deleted)
     summary = seed_database(db)
     logger.info("Seed complete: %s", summary)
 

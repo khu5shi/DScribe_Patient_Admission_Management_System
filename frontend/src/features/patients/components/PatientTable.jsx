@@ -18,7 +18,7 @@ export function PatientTable({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-700">
               <th className="px-4 py-3">#</th>
               <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Age</th>
@@ -38,7 +38,7 @@ export function PatientTable({
                   key={patient.id}
                   className="transition-colors hover:bg-slate-50/80"
                 >
-                  <td className="px-4 py-3 text-slate-500">
+                  <td className="px-4 py-3.5 text-slate-500">
                     {startIndex + index + 1}
                   </td>
                   <td className="px-4 py-3 font-medium text-slate-900">

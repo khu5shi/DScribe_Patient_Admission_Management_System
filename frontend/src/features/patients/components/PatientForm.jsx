@@ -67,6 +67,7 @@ export function PatientForm({
   }, [serverError, setError]);
 
   const selectedDepartmentId = watch('department_id');
+  const watchedName = watch('name') || '';
 
   const { data: wards = [] } = useWardsQuery();
   const { data: departments = [] } = useDepartmentsQuery();
@@ -83,13 +84,24 @@ export function PatientForm({
       noValidate
       className="space-y-6"
     >
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
         <Input
           label="Full Name"
+          hint={`${watchedName.length}/80`}
           placeholder="e.g. Rahul Sharma"
+          maxLength={80}
           required
           error={errors.name?.message}
-          {...register('name')}
+          {...register('name', {
+            onChange: (e) => {
+              const cleaned = e.target.value
+                .replace(/[^A-Za-z ]/g, '')
+                .slice(0, 80);
+              if (cleaned !== e.target.value) {
+                setValue('name', cleaned, { shouldValidate: true });
+              }
+            },
+          })}
         />
 
         <Controller
@@ -125,7 +137,21 @@ export function PatientForm({
           placeholder="e.g. 35"
           required
           error={errors.age?.message}
-          {...register('age')}
+          onKeyDown={(e) => {
+            if (['e', 'E', '+', '-', '.'].includes(e.key)) {
+              e.preventDefault();
+            }
+          }}
+          {...register('age', {
+            onChange: (e) => {
+              const raw = e.target.value.replace(/\D/g, '').slice(0, 3);
+              if (raw !== '' && Number(raw) > 120) {
+                setValue('age', '120', { shouldValidate: true });
+              } else if (raw !== e.target.value) {
+                setValue('age', raw, { shouldValidate: true });
+              }
+            },
+          })}
         />
 
         <Controller
@@ -168,6 +194,7 @@ export function PatientForm({
         <Input
           label="Admission Date"
           type="date"
+          min="1900-01-01"
           max={todayIstString()}
           required
           error={errors.admission_date?.message}
@@ -205,7 +232,7 @@ export function PatientForm({
         />
       </div>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onCancel} disabled={isSubmitting}>
           Cancel
         </Button>

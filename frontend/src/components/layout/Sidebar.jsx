@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Plus, Users, X } from 'lucide-react';
+import { LayoutDashboard, Users, X } from 'lucide-react';
 import { ROUTES } from '../../constants';
+import { Logo } from '../common/Logo';
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: ROUTES.HOME, icon: LayoutDashboard },
@@ -21,12 +22,7 @@ export function Sidebar({ isOpen, onClose }) {
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-white">
       <div className="flex items-center justify-between px-5 py-5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white">
-            <Plus className="h-5 w-5 stroke-[2.5]" />
-          </div>
-          <span className="text-lg font-bold tracking-tight">DScribe</span>
-        </div>
+        <Logo variant="light" />
         <button
           type="button"
           onClick={onClose}
@@ -65,7 +61,9 @@ export function Sidebar({ isOpen, onClose }) {
 
   return (
     <>
-      <aside className="hidden w-60 shrink-0 lg:block">{navContent}</aside>
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-60">
+        {navContent}
+      </aside>
 
       {isOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">

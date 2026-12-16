@@ -54,6 +54,8 @@ class PatientBase(BaseModel):
             parsed = date.fromisoformat(value)
         except ValueError as exc:
             raise ValueError("Admission date must be a valid calendar date") from exc
+        if parsed < date(1900, 1, 1):
+            raise ValueError("Admission date cannot be earlier than 1900-01-01")
         if parsed > today_ist():
             raise ValueError("Admission date cannot be in the future")
         return value

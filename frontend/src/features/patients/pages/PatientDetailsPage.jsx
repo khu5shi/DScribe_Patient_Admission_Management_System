@@ -72,7 +72,7 @@ export function PatientDetailsPage() {
             <ArrowLeft className="h-4 w-4" />
             Back to Patients
           </Link>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">
             Patient Details
           </h1>
         </div>
@@ -103,14 +103,14 @@ export function PatientDetailsPage() {
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+        <div className="card-surface p-6 lg:col-span-2">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary">
               <User className="h-8 w-8" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-xl font-bold text-slate-900">
+                <h2 className="text-2xl font-extrabold text-slate-950">
                   {patient.name}
                 </h2>
                 <StatusBadge status={patient.status} />
@@ -153,7 +153,7 @@ export function PatientDetailsPage() {
           </div>
         </div>
 
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="card-surface space-y-4 p-6">
           <div>
             <p className="text-xs text-muted">Ward</p>
             <p className="mt-1 text-sm font-semibold text-slate-900">

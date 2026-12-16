@@ -61,7 +61,7 @@ export function PatientFormPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <div>
         <Link
           to={ROUTES.PATIENTS}
@@ -70,10 +70,10 @@ export function PatientFormPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to Patients
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">
           {isEdit ? 'Edit Patient' : 'Add Patient'}
         </h1>
-        <p className="mt-0.5 text-sm text-muted">
+        <p className="mt-1 text-sm font-medium text-muted">
           {isEdit
             ? 'Update patient admission details'
             : 'Enter patient details'}
@@ -88,7 +88,7 @@ export function PatientFormPage() {
         />
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="card-surface p-6 sm:p-8">
         {isEdit && isLoading ? (
           <Loader label="Loading patient details..." />
         ) : isEdit && isError ? (
