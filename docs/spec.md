@@ -610,4 +610,3 @@ The objective is not to build the largest architecture. The objective is to buil
 - Proper error handling.
 - Successful deployment.
 
-Every architectural decision should have a reason that you can explain confidently in Round 2.
